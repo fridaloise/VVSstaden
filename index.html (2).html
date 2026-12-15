@@ -1,21 +1,980 @@
-<!doctype html><html lang="sv"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>VVS-staden 5.1 – Retro</title><style>
-*{box-sizing:border-box}body{margin:0;background:#20143e;color:#fff;font:16px system-ui}header{background:#ffcf38;color:#21143e;padding:22px 5%;border-bottom:7px solid #ff4896}h1{font-size:clamp(32px,5vw,58px);margin:0;letter-spacing:-2px}main{max-width:1150px;margin:auto;padding:20px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}.panel{background:#39265f;border:2px solid #7356a5;border-radius:18px;padding:18px;margin:12px 0}.stat{background:#49347a;padding:14px;border-radius:12px}.stat b{display:block;color:#b5ff48;font-size:25px}button,input,select{font:inherit;padding:12px;border:0;border-radius:9px;margin:4px}button{background:#40e9d8;color:#21143e;font-weight:800;cursor:pointer;box-shadow:0 4px #159b98}button:hover{filter:brightness(1.15)}button:disabled{opacity:.35;cursor:default}button.alt{background:#ff73ae;box-shadow:0 4px #a92c65}button.gold{background:#ffcf38;box-shadow:0 4px #a67c15}small{color:#e1d6fa}h2,h3{margin:8px 0} .log{max-height:230px;overflow:auto;background:#251943;padding:12px;border-radius:10px}.log p{margin:7px 0}.tile{width:53px;height:53px;font-size:30px;padding:0;margin:2px}.pipegrid{display:grid;grid-template-columns:repeat(5,57px);width:max-content}.good{color:#b5ff48}.bad{color:#ff9ac2}svg{width:100%;max-height:230px}label{display:block}input{max-width:100%} 
-body{background:linear-gradient(135deg,#293b85,#422269 65%,#241c50);font-family:Verdana,Arial,sans-serif}header{background:linear-gradient(170deg,#fff078 0%,#ffb62d 70%,#e98a28 71%);border-bottom:7px solid #39255d;text-shadow:2px 2px #fff3a4}h1{font-family:Arial Black,Verdana,sans-serif;font-weight:1000;font-style:italic;letter-spacing:-2px} .panel,.stat{border-radius:3px;border:3px solid #181b43;border-top-color:#9286d4;border-left-color:#9286d4;box-shadow:5px 5px 0 #181b43;background:linear-gradient(145deg,#544a98,#35265f)}button{border-radius:3px;border:2px solid #183d59;border-top-color:#c3fff4;border-left-color:#c3fff4;background:linear-gradient(#79f7e0,#22c3b9);box-shadow:3px 4px #182044;font-size:14px}button.gold{background:linear-gradient(#fff18a,#ffb62e);box-shadow:3px 4px #182044}button.alt{background:linear-gradient(#ffb0d1,#ed559e);box-shadow:3px 4px #182044}button:active:not(:disabled){transform:translate(2px,2px);box-shadow:1px 2px #182044} .retroicon{display:inline-block;width:29px;height:29px;vertical-align:middle;margin-right:5px;filter:drop-shadow(2px 2px 0 #171b43);overflow:visible}h1 .retroicon{width:53px;height:53px} .stat .retroicon{width:27px;height:27px} .log{border-radius:2px} .tile{font-family:monospace;font-weight:bold} .cityart{height:74px;width:100%;background:linear-gradient(#8ed9ff 0 58%,#76bd62 58%);border:2px solid #201c46;margin-bottom:8px;overflow:hidden} .cityart svg{height:100%;width:100%;display:block}
-</style><header><small style="color:#51326d">KARRIÄRLÄGE / VVS & FASTIGHET</small><h1><svg class="retroicon" viewBox="-1 -1 29 29" aria-hidden="true"><path fill="#b9d8ed" d="M4 23 1 19 13 7 12 3 16 0 16 6 20 7 23 3 24 9 19 13 15 12Z"/><path fill="#647eaa" d="M4 23 7 24 17 13 15 12Z"/></svg> VVS-STADEN 5.1</h1>Bygg ditt imperium. Tänk innan du skruvar.</header><main><div id="app"></div></main><script>
-const $=id=>document.getElementById(id), money=n=>Math.round(n).toLocaleString('sv-SE')+' kr', esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const cases=[
-{title:'Agdas iskalla villa',type:'värme',sym:'Alla radiatorer är kalla. Agda hotar med att flytta till Spanien.',fault:'pump',pay:4600,tests:{tryck:'1,2 bar – normalt i detta övningssystem.',temp:'Framledning 55 °C, retur 20 °C.',pump:'Pumpen får ström men cirkulerar inte.',luft:'Ingen luft påvisad.'}},
-{title:'Kalles kalla övervåning',type:'värme',sym:'Radiatorerna på övervåningen är kalla upptill och kluckar.',fault:'luft',pay:3200,tests:{tryck:'1,2 bar.',temp:'Varm framledning.',pump:'Cirkulation fungerar.',luft:'Luft påvisad i radiatorerna.'}},
-{title:'Karlssons mystiska pöl',type:'värme',sym:'Trycket sjunker och värmen fungerar dåligt.',fault:'läcka',pay:5800,tests:{tryck:'0,3 bar – för lågt.',temp:'Värmekällan fungerar.',pump:'Pumpen fungerar.',läcka:'Synlig otät koppling i övningssystemet.'}},
-{title:'Iris immiga fönster',type:'ventilation',sym:'Imma och instängd luft i hela huset.',fault:'filter',pay:3900,tests:{flöde:'Lågt tilluftsflöde.',filter:'Filtret är igensatt.',don:'Donen är öppna.',fukt:'Förhöjd luftfuktighet.'}},
-{title:'Bosse och badkaret',type:'avlopp',sym:'Badkaret töms långsamt men övriga avlopp fungerar.',fault:'stopp',pay:3400,tests:{flöde:'Bara badkaret har dåligt flöde.',vattenlås:'Hår och smuts i vattenlåset.',fall:'Ledningen har fall åt rätt håll.'}},
-{title:'Tomtens nya avlopp',type:'avlopp',sym:'Nyinstallerad ledning töms inte ordentligt.',fault:'fall',pay:6500,tests:{flöde:'Vatten blir stående i ledningen.',vattenlås:'Rent.',fall:'Ledningen har bakfall.'}},
-{title:'Bosse borrar igen',type:'vatten',sym:'Vatten sprutar från en skadad ledning.',fault:'rör',pay:5500,tests:{läcka:'Synlig rörskada.',tryck:'Vatten under tryck om huvudventilen är öppen.'}},
-{title:'Kalla fötter hos Gösta',type:'bygg',sym:'Golvet är kallt trots fungerande värmesystem.',fault:'isolering',pay:6200,tests:{temp:'Radiatorerna fungerar.',isolering:'Isolering saknas i en del av bjälklaget.',fukt:'Ingen synlig fuktskada.'}}];
-const actions={pump:['Byt cirkulationspump',1800,65,'pump'],luft:['Avlufta och kontrollera tryck',0,20,''],läcka:['Åtgärda otät koppling och återställ tryck',350,45,'koppling'],filter:['Byt ventilationsfilter',250,20,'filter'],stopp:['Rengör vattenlås',0,25,''],fall:['Bygg om ledningen med rätt fall',700,90,'avloppsrör'],rör:['Reparera skadad ledning',450,60,'koppling'],isolering:['Komplettera isolering',900,90,'isolering']};
-let s={name:'',cash:5000,xp:0,rep:80,day:1,min:0,done:0,stock:{},staff:0,van:0,job:null,log:[],paid:[],pipe:null,build:[],built:0};try{let v=localStorage.getItem('vvs5');if(v)s=JSON.parse(v)}catch(e){}let tab='stad';function save(){try{localStorage.setItem('vvs5',JSON.stringify(s))}catch(e){}}function note(t){s.log.unshift(t);s.log=s.log.slice(0,30)}function time(n){if(s.min+n>480){note('Arbetsdagen är slut. Avsluta dagen först.');return false} s.min+=n;return true}function spend(n){if(s.cash<n){note('Kassan räcker inte.');return false}s.cash-=n;return true}function level(){return 1+[3,7,12,20].filter(n=>s.done>=n).length}function go(t){tab=t;render()}function start(i){if(s.job)return;s.job={i,tests:[],safe:false,isolated:false,fixed:false,verified:false,used:0};tab='jobb';note('Uppdrag accepterat.');render()}function safety(){if(time(10)){s.job.safe=true;note('Riskbedömning klar: avgränsa, kontrollera risker och följ handledarens instruktioner.')}render()}function isolate(){if(time(10)){s.job.isolated=true;note('Installationen säkrad i simulatorn.')}render()}function test(k){let j=s.job;if(!j.safe){note('Gör riskbedömning först.');return render()}if(time(10)){j.tests.push(k);note(k+': '+cases[j.i].tests[k])}render()}function buy(k,n){if(spend(n)){s.stock[k]=(s.stock[k]||0)+1;note('Köpt '+k)}render()}function fix(k){let j=s.job,a=actions[k];if(!j.safe||!j.isolated){note('Riskbedöm och säkra installationen först.');return render()}if(a[3]&&!s.stock[a[3]]){note('Material saknas: '+a[3]);return render()}if(s.min+a[2]>480){note('Inte tillräckligt med arbetstid.');return render()}if(a[3])s.stock[a[3]]--;s.min+=a[2];j.used++;if(k===cases[j.i].fault)j.fixed=true;j.verified=false;note('Åtgärd utförd. Kontrollera funktionen innan fakturering.');render()}function verify(){let j=s.job;if(time(15)){j.verified=j.fixed;note(j.fixed?'Funktionskontroll godkänd.':'Felet kvarstår. Fortsätt felsöka.')}render()}function invoice(){let j=s.job,c=cases[j.i];if(!j.verified){s.rep=Math.max(0,s.rep-12);note('Reklamation! Ingen betalning. Gör funktionskontroll.');return render()}s.cash+=c.pay;s.xp+=100;s.done++;s.rep=Math.min(100,s.rep+Math.max(1,5-j.used));s.paid.push(j.i);s.job=null;tab='stad';note('Betalt '+money(c.pay));render()}function day(){let cost=350+s.staff*650+s.van*150;s.cash-=cost;s.day++;s.min=0;s.paid=[];note('Ny dag. Fasta kostnader '+money(cost));if(s.staff&&s.cash>=0){s.cash+=s.staff*900;note('Montörernas serviceintäkter '+money(s.staff*900))}render()}function upgrade(k,c){if(spend(c)){s[k]++;note('Företaget växer!')}render()}
-const parts={pump:1800,koppling:450,filter:250,avloppsrör:700,isolering:900};const names=['Lärling','Montör','Serviceföretag','Entreprenör','Fastighetsproffs'];
-// pipe puzzle: connected route from left at row 0 to right at row 4, with fixed obstacles
-const path=[0,1,6,7,12,13,18,19,24];const masks=[10,12,3,12,3,12,3,12,3];const glyph={3:'└',6:'┌',12:'┐',9:'┘',5:'│',10:'─'};function rot(m){return ((m<<1)&15)|(m>>3)}function newpipe(){s.pipe=Array(25).fill(0);path.forEach((p,i)=>{let m=masks[i];for(let j=0;j<1+Math.floor(Math.random()*3);j++)m=rot(m);s.pipe[p]=m});render()}function turn(p){s.pipe[p]=rot(s.pipe[p]);render()}function flow(){if(!time(15))return render();let p=0,entry=8,seen=new Set(),ok=false;while(!seen.has(p)){seen.add(p);let m=s.pipe[p];if(!(m&entry))break;let out=m^entry;if(p===24&&out===2){ok=true;break}let d={1:-5,2:1,4:5,8:-1}[out];if(d===undefined||(out===2&&p%5===4)||(out===8&&p%5===0))break;p+=d;if(p<0||p>=25)break;entry={1:4,2:8,4:1,8:2}[out]}if(ok){s.cash+=2200;s.xp+=60;s.pipe=null;note('Täthets- och flödestest godkänt i pusslet. +2 200 kr')}else note('Flödet når inte utloppet. Kontrollera rörens anslutningar.');render()}
-const layers=['Grund','Stomme','Bjälklag','Tak och väderskydd','Installationer','Isolering och invändig beklädnad'];function build(k){if(s.build.includes(k))return;if(!time(20))return render();s.build.push(k);render()}function inspectBuild(){if(s.build.length!==6)return;let ok=s.build.every((v,i)=>v===layers[i]);if(ok){s.cash+=3500;s.xp+=80;s.built++;note('Byggprojekt godkänt i förenklad modell. +3 500 kr')}else{ s.cash-=400;note('Byggordningen behöver göras om. I modellen: grund, stomme, bjälklag, väderskydd, installationer, isolering/beklädnad. Verkliga byggprojekt kan ha annan ordning.')}s.build=[];render()}
-function render(){save();if(!s.name){$('app').innerHTML='<div class="panel"><h2>Starta ditt företag!</h2><input id="nm" placeholder="Företagsnamn"><button onclick="s.name=$(\'nm\').value.trim()||\'Rör & Panik AB\';render()">Starta karriären</button></div>';return}let h='<h2>'+esc(s.name)+' · '+names[level()-1]+'</h2><div class="grid">'+[['<svg class="retroicon" viewBox="-1 -1 29 29" aria-hidden="true"><path fill="#c1f46b" d="M1 8 16 1 25 7 10 15Z"/><path fill="#42994b" d="M1 8V16L10 23 25 15V7L10 15Z"/><path fill="#f6ffba" d="M7 5 16 11 19 9 10 3Z"/></svg> Kassa',money(s.cash)],['<svg class="retroicon" viewBox="-1 -1 29 29" aria-hidden="true"><path fill="#ffd55a" d="M6 1H18L24 7V18L18 24H6L0 18V7Z"/><path fill="#fff6d5" d="M7 4H17L21 8V17L17 21H7L3 17V8Z"/><path stroke="#393456" stroke-width="2" fill="none" d="M12 6V13H18"/></svg> Dag '+s.day,`${8+Math.floor(s.min/60)}:${String(s.min%60).padStart(2,'0')}`],['<svg class="retroicon" viewBox="-1 -1 29 29" aria-hidden="true"><path fill="#ffdb43" d="M12 0 16 8 25 9 18 16 20 25 12 21 4 25 6 16 0 9 8 8Z"/><path fill="#df8c29" d="M12 0V13L25 9 18 16 20 25 12 21Z"/></svg> Erfarenhet',s.xp+' XP'],['<svg class="retroicon" viewBox="-1 -1 29 29" aria-hidden="true"><path fill="#ffca66" d="M6 1H18L24 7V18L18 24H6L0 18V7Z"/><path fill="#d98b42" d="M18 1 24 7V18L18 24H6L18 19Z"/><path stroke="#393456" stroke-width="2" fill="none" d="M7 8V12M16 8V12M6 15 10 18H14L18 15"/></svg> Kundnöjdhet',s.rep+' %'],['<svg class="retroicon" viewBox="-1 -1 29 29" aria-hidden="true"><path fill="#e6a62e" d="M5 3H0V12L8 16M19 3H24V12L16 16"/><path fill="#ffdf62" d="M5 0H19V12L14 17V21H20V25H4V21H10V17L5 12Z"/></svg> Slutförda jobb',s.done]].map(a=>`<div class="stat">${a[0]}<b>${a[1]}</b></div>`).join('')+'</div><div class="panel">'+[['stad','<svg class="retroicon" viewBox="-1 -1 29 29" aria-hidden="true"><path fill="#ffca42" d="M3 16 13 9 23 16 13 23Z"/><path fill="#d5e9ff" d="M3 16V6L13 0V13Z"/><path fill="#6597e8" d="M13 0 23 6V16L13 13Z"/><path fill="#27345c" d="M6 8 9 6V10L6 12ZM16 5 20 7V11L16 9Z"/></svg> Staden'],['jobb','<svg class="retroicon" viewBox="-1 -1 29 29" aria-hidden="true"><path fill="#b9d8ed" d="M4 23 1 19 13 7 12 3 16 0 16 6 20 7 23 3 24 9 19 13 15 12Z"/><path fill="#647eaa" d="M4 23 7 24 17 13 15 12Z"/></svg> Pågående jobb'],['butik','<svg class="retroicon" viewBox="-1 -1 29 29" aria-hidden="true"><path fill="#ffdb75" d="M1 7 12 1 23 7 12 13Z"/><path fill="#d98c35" d="M1 7V19L12 25V13Z"/><path fill="#a65b28" d="M12 13 23 7V19L12 25Z"/><path stroke="#fff1b1" stroke-width="3" d="M7 4 18 10"/></svg> Lager'],['rör','<svg class="retroicon" viewBox="-1 -1 29 29" aria-hidden="true"><path fill="none" stroke="#344b80" stroke-width="10" d="M1 19H17V1"/><path fill="none" stroke="#83d9ec" stroke-width="6" d="M1 17H15V1"/><path stroke="#e1ffff" stroke-width="2" d="M1 15H13V1"/></svg> Rörlabbet'],['bygg','<svg class="retroicon" viewBox="-1 -1 29 29" aria-hidden="true"><path fill="#ffca72" d="M2 12 13 6 23 12V22L13 27 2 21Z"/><path fill="#bb713c" d="M13 16 23 12V22L13 27Z"/><path fill="#ff5368" d="M0 12 9 0 16 4 25 12 13 18Z"/><path fill="#a62c55" d="M9 0 16 4 25 12 13 18Z"/><path fill="#563d6b" d="M5 15 10 18V24L5 21Z"/></svg> Byggplats'],['firma','<svg class="retroicon" viewBox="-1 -1 29 29" aria-hidden="true"><path fill="#f7edbc" d="M1 8 15 1 23 5 26 15 12 23 1 17Z"/><path fill="#24aeb4" d="M1 13 12 19 26 11V15L12 23 1 17Z"/><path fill="#4776a0" d="M16 5 22 7 24 11 17 15Z"/><path fill="#26304d" d="M3 17 7 19V23L3 21ZM17 19 21 17V21L17 23Z"/></svg> Företaget']].map(a=>`<button class="${tab===a[0]?'gold':''}" onclick="go('${a[0]}')">${a[1]}</button>`).join('')+'<button class="alt" onclick="day()">Avsluta arbetsdagen</button></div>';if(s.cash<0){h+='<div class="panel bad">Företaget är på obestånd. Slutför ett lönsamt uppdrag utan nya inköp eller börja om.</div>'}if(tab==='stad'){h+='<h2>Välj uppdrag – planera din arbetsdag</h2><div class="grid">'+cases.map((c,i)=>`<div class="panel"><div class="cityart"><svg viewBox="0 0 220 80" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path fill="#c5ebff" d="M0 43 40 14 80 43 130 10 180 43 220 20V55H0Z"/><path fill="#5b9c50" d="M0 60 100 43 220 65V80H0Z"/><path fill="#b3a5b7" d="M0 80 85 48 109 52 50 80Z"/><path fill="${['#ffe08b','#ff9e92','#c7baff'][i%3]}" d="M83 31 130 19 130 60 83 73Z"/><path fill="#9d756d" d="M130 19 166 38V65L130 60Z"/><path fill="${['#e74f69','#437cbf','#8c52b8'][i%3]}" d="M72 32 112 4 142 12 175 39 130 30 83 44Z"/><path fill="#8e395e" d="M112 4 142 12 175 39 130 30Z"/><path fill="#456a9b" d="M91 46 105 42V54L91 58ZM114 40 124 37V49L114 52Z"/><path fill="#69485c" d="M109 56 123 52V62L109 66Z"/><path fill="#357a50" d="M184 52 195 17 207 52Z"/><path fill="#754d45" d="M193 52H198V64H193Z"/></svg></div><small>${c.type.toUpperCase()}</small><h3>${c.title}</h3><p>${c.sym}</p><b class="good">${money(c.pay)}</b><br><button ${s.job||s.paid.includes(i)|| (i>=5&&level()<2)?'disabled':''} onclick="start(${i})">${i>=5&&level()<2?'Låst till montör':s.paid.includes(i)?'Klart idag':'Acceptera'}</button></div>`).join('')+'</div>'}if(tab==='jobb'){let j=s.job;if(!j)h+='<div class="panel">Inget aktivt jobb. Välj ett i staden.</div>';else{let c=cases[j.i];h+=`<div class="panel"><h2>${c.title}</h2><p>${c.sym}</p><svg viewBox="0 0 500 170"><rect x="20" y="10" width="460" height="150" rx="12" fill="#eadfff"/><path d="M170 10V160M330 10V160" stroke="#7655ad" stroke-width="5"/><path d="M80 80H420" stroke="#ff689e" stroke-width="9"/>${Object.keys(c.tests).map((k,i)=>`<g style="cursor:pointer" onclick="test('${k}')"><rect x="${35+i*110}" y="45" width="95" height="65" rx="10" fill="#40e9d8" stroke="#39265f" stroke-width="2"/><text x="${82+i*110}" y="82" text-anchor="middle" fill="#20143e" font-size="14">${k}</text></g>`).join('')}</svg><small>Klicka på undersökningspunkterna. Varje kontroll tar 10 min.</small><p><button onclick="safety()" ${j.safe?'disabled':''}>Riskbedömning 10 min</button><button onclick="isolate()" ${j.isolated?'disabled':''}>Säkra installation 10 min</button></p><h3>Mätprotokoll</h3>${[...new Set(j.tests)].map(k=>`<p>${k}: ${c.tests[k]}</p>`).join('')||'Inga mätningar ännu.'}<h3>Utför arbete</h3>${Object.entries(actions).map(([k,a])=>`<button class="alt" onclick="fix('${k}')">${a[0]} · ${a[2]} min ${a[3]?'· 1 '+a[3]:''}</button>`).join('')}<p><button class="gold" onclick="verify()">Funktionskontroll 15 min</button><button onclick="invoice()">Fakturera ${money(c.pay)}</button></p></div>`}}if(tab==='butik')h+='<div class="grid">'+Object.entries(parts).map(([k,v])=>`<div class="panel"><h3>${k}</h3><p>I lager: ${s.stock[k]||0}</p><button onclick="buy('${k}',${v})">Köp ${money(v)}</button></div>`).join('')+'</div>';if(tab==='rör')h+='<div class="panel"><h2>Rörlabbet</h2><p>Vrid delarna så att vattnet kan gå in från vänster i översta raden och ut åt höger i nedersta raden. Varje flödestest kostar 15 minuter.</p>'+(s.pipe?'<div class="pipegrid">'+s.pipe.map((m,i)=>`<button class="tile" ${m?'':'disabled'} onclick="turn(${i})">${glyph[m]||'▪'}</button>`).join('')+'</div><button onclick="flow()">Testa flödet</button>':'<button onclick="newpipe()">Nytt rörjobb</button>')+'</div>';if(tab==='bygg')h+='<div class="panel"><h2>Byggplatsen</h2><p>Ordna arbetsmomenten i den förenklade byggmodellen. Varje moment tar 20 min.</p>'+['Tak och väderskydd','Installationer','Grund','Isolering och invändig beklädnad','Bjälklag','Stomme'].map(k=>`<button ${s.build.includes(k)?'disabled':''} onclick="build('${k}')">${k}</button>`).join('')+'<ol>'+s.build.map(k=>'<li>'+k+'</li>').join('')+'</ol><button onclick="inspectBuild()" '+(s.build.length!==6?'disabled':'')+'>Besiktiga</button></div>';if(tab==='firma')h+=`<div class="panel"><h2>Företaget</h2><p>Daglig grundkostnad 350 kr. Varje montör kostar 650 kr/dag och ger 900 kr i serviceintäkter. Varje bil kostar 150 kr/dag och krävs för en montör.</p><p>Bilar: ${s.van} · Montörer: ${s.staff}</p><button onclick="upgrade('van',5000)" ${level()<2?'disabled':''}>Köp servicebil 5 000 kr</button><button onclick="upgrade('staff',3000)" ${s.staff>=s.van||level()<3?'disabled':''}>Anställ montör 3 000 kr</button><p>Karriärnivåer låses upp efter 3, 7, 12 och 20 slutförda kundjobb.</p><button class="alt" onclick="if(confirm('Radera karriären?')){try{localStorage.removeItem('vvs5')}catch(e){}location.reload()}">Börja om</button></div>`;h+='<div class="panel"><h3><svg class="retroicon" viewBox="-1 -1 29 29" aria-hidden="true"><path fill="#b47d4d" d="M2 2H23V26H2Z"/><path fill="#fff4cc" d="M5 5H20V23H5Z"/><path fill="#849bb8" d="M8 0H17V7H8Z"/><path stroke="#68738a" stroke-width="2" d="M8 11H17M8 15H17M8 19H15"/></svg> Händelselogg</h3><div class="log">'+s.log.map(t=>'<p>'+esc(t)+'</p>').join('')+'</div></div><small>Utbildningssimulator – förenklade system, inte instruktioner för verkliga installationer. Sparas lokalt om webbläsaren tillåter det.</small>';$('app').innerHTML=h}render();</script></html>
+
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VVS-STADEN 64</title>
+<style>
+*{box-sizing:border-box}
+body{
+margin:0;
+background:linear-gradient(135deg,#293b85,#422269);
+color:white;
+font-family:Verdana,Arial,sans-serif;
+min-height:100vh
+}
+header{
+background:linear-gradient(#fff078,#ffb62d);
+color:#29204d;
+padding:25px 5%;
+border-bottom:7px solid #ec498b
+}
+h1{
+font-family:Arial Black,Verdana,sans-serif;
+font-style:italic;
+font-size:clamp(32px,6vw,60px);
+letter-spacing:-2px;
+margin:0;
+text-shadow:3px 3px #fff3a4
+}
+main{max-width:1200px;margin:auto;padding:16px}
+.grid{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
+gap:15px
+}
+.panel,.stat{
+background:linear-gradient(145deg,#544a98,#35265f);
+border:3px solid #181b43;
+border-top-color:#9286d4;
+border-left-color:#9286d4;
+box-shadow:5px 5px #181b43;
+padding:18px;
+margin-bottom:15px
+}
+.stat b{display:block;color:#b5ff48;font-size:25px}
+button,input{
+font:inherit;
+padding:12px;
+margin:5px;
+max-width:100%
+}
+button{
+background:linear-gradient(#79f7e0,#22c3b9);
+color:#20143e;
+font-weight:bold;
+border:3px solid #183d59;
+border-top-color:#c3fff4;
+border-left-color:#c3fff4;
+box-shadow:3px 4px #182044;
+cursor:pointer
+}
+button:hover{filter:brightness(1.15)}
+button:active{transform:translate(2px,2px)}
+button:disabled{opacity:.35;cursor:default}
+.gold{background:linear-gradient(#fff18a,#ffb62e)}
+.pink{background:linear-gradient(#ffb0d1,#ed559e)}
+.good{color:#b5ff48}
+.bad{color:#ff9ac2}
+small{color:#e1d6fa}
+.cityart{
+height:105px;
+overflow:hidden;
+background:#8ed9ff;
+border:2px solid #201c46
+}
+.cityart svg{width:100%;height:100%}
+.log{
+background:#251943;
+padding:12px;
+max-height:220px;
+overflow:auto
+}
+.pipegrid{
+display:grid;
+grid-template-columns:repeat(5,minmax(35px,52px));
+gap:3px
+}
+.tile{
+width:100%;
+aspect-ratio:1;
+padding:0;
+margin:0;
+font: bold 30px monospace
+}
+h2,h3{margin:10px 0}
+p{line-height:1.5}
+@media(max-width:600px){
+main{padding:10px}
+.grid{grid-template-columns:1fr}
+button{font-size:13px;padding:10px}
+.stats{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+
+<header>
+<div>KARRIÄRLÄGE / VVS & FASTIGHET</div>
+<h1>VVS-STADEN 64</h1>
+<p>Bygg ditt imperium. Tänk innan du skruvar.</p>
+</header>
+
+<main id="app"></main>
+
+<script>
+
+const money=n=>Math.round(n).toLocaleString("sv-SE")+" kr";
+
+const escapeHTML=s=>String(s).replace(/[&<>"']/g,c=>({
+"&":"&amp;",
+"<":"&lt;",
+">":"&gt;",
+'"':"&quot;",
+"'":"&#39;"
+}[c]));
+
+const jobs=[
+{
+title:"Agdas iskalla villa",
+type:"Värme",
+description:"Alla radiatorer är kalla. Agda hotar med att flytta till Spanien.",
+fault:"pump",
+pay:4600,
+tests:{
+"Systemtryck":"1,2 bar. Normalt i detta övningssystem.",
+"Temperatur":"Framledning 55 grader. Retur 20 grader.",
+"Cirkulationspump":"Pumpen får ström men cirkulerar inte.",
+"Luft":"Ingen luft påvisad."
+}
+},
+{
+title:"Kalles kalla övervåning",
+type:"Värme",
+description:"Radiatorerna är kalla upptill och det kluckar i systemet.",
+fault:"luft",
+pay:3200,
+tests:{
+"Systemtryck":"1,2 bar.",
+"Temperatur":"Varm framledning.",
+"Cirkulationspump":"Pumpen fungerar.",
+"Luft":"Luft påvisad i radiatorerna."
+}
+},
+{
+title:"Karlssons mystiska pöl",
+type:"Värme",
+description:"Trycket sjunker och värmen fungerar dåligt.",
+fault:"läcka",
+pay:5800,
+tests:{
+"Systemtryck":"0,3 bar. För lågt.",
+"Temperatur":"Värmekällan fungerar.",
+"Cirkulationspump":"Pumpen fungerar.",
+"Läckage":"En koppling är otät."
+}
+},
+{
+title:"Iris immiga fönster",
+type:"Ventilation",
+description:"Det är imma på fönstren och instängd luft i hela huset.",
+fault:"filter",
+pay:3900,
+tests:{
+"Luftflöde":"Lågt tilluftsflöde.",
+"Filter":"Filtret är igensatt.",
+"Ventilationsdon":"Donen är öppna.",
+"Luftfuktighet":"Förhöjd luftfuktighet."
+}
+},
+{
+title:"Bosse och badkaret",
+type:"Avlopp",
+description:"Badkaret töms långsamt men övriga avlopp fungerar.",
+fault:"stopp",
+pay:3400,
+tests:{
+"Flöde":"Bara badkaret har dåligt flöde.",
+"Vattenlås":"Hår och smuts i vattenlåset.",
+"Ledningens fall":"Ledningen har fall åt rätt håll."
+}
+},
+{
+title:"Tomtens nya avlopp",
+type:"Avlopp",
+description:"Den nyinstallerade ledningen töms inte ordentligt.",
+fault:"fall",
+pay:6500,
+tests:{
+"Flöde":"Vatten blir stående i ledningen.",
+"Vattenlås":"Rent.",
+"Ledningens fall":"Ledningen har bakfall."
+}
+},
+{
+title:"Bosse borrar igen",
+type:"Tappvatten",
+description:"Bosse har borrat i ett vattenrör. Vatten sprutar!",
+fault:"rör",
+pay:5500,
+tests:{
+"Läckage":"Synlig skada på röret.",
+"Vattentryck":"Ledningen är trycksatt om huvudventilen är öppen."
+}
+},
+{
+title:"Kalla fötter hos Gösta",
+type:"Byggnadsteknik",
+description:"Golvet är kallt trots att värmesystemet fungerar.",
+fault:"isolering",
+pay:6200,
+tests:{
+"Temperatur":"Radiatorerna fungerar.",
+"Bjälklag":"Isolering saknas i delar av bjälklaget.",
+"Fukt":"Ingen synlig fuktskada."
+}
+},
+{
+title:"Svenssons kalla vardagsrum",
+type:"Värme",
+description:"Radiatorerna är varma men det känns kallt vid fönstret.",
+fault:"fönster",
+pay:4200,
+tests:{
+"Radiator":"Normal temperatur.",
+"Fönster":"Kall glasyta och otäta tätningslister.",
+"Ventilation":"Normalt luftflöde."
+}
+},
+{
+title:"Britts stinkande badrum",
+type:"Avlopp",
+description:"Det luktar avlopp från ett sällan använt handfat.",
+fault:"vattenlås",
+pay:1900,
+tests:{
+"Avloppsledning":"Inget stopp.",
+"Vattenlås":"Vattenlåset är uttorkat.",
+"Ventilation":"Fungerar normalt."
+}
+}
+];
+
+const materials={
+"Cirkulationspump":1800,
+"Koppling":450,
+"Ventilationsfilter":250,
+"Avloppsrör":700,
+"Isolering":900,
+"Tätningslist":300
+};
+
+const repairs={
+pump:["Byt cirkulationspump",65,"Cirkulationspump"],
+luft:["Avlufta och kontrollera trycket",20,null],
+läcka:["Åtgärda otät koppling",45,"Koppling"],
+filter:["Byt ventilationsfilter",20,"Ventilationsfilter"],
+stopp:["Rengör vattenlåset",25,null],
+fall:["Bygg om ledningen med rätt fall",90,"Avloppsrör"],
+rör:["Reparera skadad ledning",60,"Koppling"],
+isolering:["Komplettera isoleringen",90,"Isolering"],
+fönster:["Åtgärda otäta tätningslister",40,"Tätningslist"],
+vattenlås:["Återställ vattenlåsets vattennivå",15,null]
+};
+
+function fresh(){
+return {
+name:"",
+cash:5000,
+xp:0,
+rep:80,
+day:1,
+minutes:0,
+done:0,
+stock:{},
+staff:0,
+vans:0,
+job:null,
+paid:[],
+log:[],
+pipe:null,
+build:[],
+built:0
+};
+}
+
+let s=fresh();
+let tab="stad";
+
+try{
+const saved=localStorage.getItem("vvs64career");
+if(saved)s=JSON.parse(saved);
+}catch(e){}
+
+function save(){
+try{
+localStorage.setItem("vvs64career",JSON.stringify(s));
+}catch(e){}
+}
+
+function note(text){
+s.log.unshift(text);
+s.log=s.log.slice(0,40);
+}
+
+function level(){
+return 1+[3,7,12,20].filter(n=>s.done>=n).length;
+}
+
+const levels=[
+"Lärling",
+"Montör",
+"Serviceföretag",
+"Entreprenör",
+"Fastighetsproffs"
+];
+
+function time(n){
+if(s.minutes+n>480){
+note("Arbetsdagen är slut. Avsluta dagen först.");
+return false;
+}
+s.minutes+=n;
+return true;
+}
+
+function spend(n){
+if(s.cash<n){
+note("Företagskassan räcker inte!");
+return false;
+}
+s.cash-=n;
+return true;
+}
+
+function go(t){
+tab=t;
+render();
+}
+
+function startCompany(){
+s.name=document.getElementById("company").value.trim()
+||"Rör & Panik AB";
+render();
+}
+
+function startJob(i){
+if(s.job||s.paid.includes(i))return;
+s.job={
+i:i,
+safe:false,
+isolated:false,
+tests:[],
+fixed:false,
+verified:false,
+used:0
+};
+tab="jobb";
+note("Uppdrag accepterat: "+jobs[i].title);
+render();
+}
+
+function safety(){
+if(s.job&&!s.job.safe&&time(10)){
+s.job.safe=true;
+note("Riskbedömning genomförd i simulatorn.");
+}
+render();
+}
+
+function isolate(){
+if(!s.job)return;
+if(!s.job.safe){
+note("Gör riskbedömningen först.");
+}else if(!s.job.isolated&&time(10)){
+s.job.isolated=true;
+note("Installationen är säkrad i simulatorn.");
+}
+render();
+}
+
+function test(k){
+let j=s.job;
+if(!j)return;
+if(!j.safe){
+note("Riskbedöm installationen först.");
+}else if(time(10)){
+if(!j.tests.includes(k))j.tests.push(k);
+note(k+": "+jobs[j.i].tests[k]);
+}
+render();
+}
+
+function buy(k){
+if(spend(materials[k])){
+s.stock[k]=(s.stock[k]||0)+1;
+note("Material inköpt: "+k);
+}
+render();
+}
+
+function fix(k){
+let j=s.job;
+let a=repairs[k];
+if(!j)return;
+
+if(!j.safe||!j.isolated){
+note("Riskbedöm och säkra installationen först.");
+return render();
+}
+
+if(a[2]&&!s.stock[a[2]]){
+note("Material saknas: "+a[2]);
+return render();
+}
+
+if(!time(a[1]))return render();
+
+if(a[2])s.stock[a[2]]--;
+
+j.used++;
+j.verified=false;
+
+if(k===jobs[j.i].fault){
+j.fixed=true;
+}
+
+note("Åtgärd utförd. Kontrollera funktionen.");
+render();
+}
+
+function verify(){
+let j=s.job;
+if(j&&time(15)){
+j.verified=j.fixed;
+note(j.fixed
+?"Funktionskontroll godkänd!"
+:"Felet kvarstår. Fortsätt felsöka.");
+}
+render();
+}
+
+function invoice(){
+let j=s.job;
+if(!j)return;
+
+if(!j.verified){
+s.rep=Math.max(0,s.rep-12);
+note("REKLAMATION! Kunden vägrar betala.");
+return render();
+}
+
+let c=jobs[j.i];
+s.cash+=c.pay;
+s.xp+=100;
+s.done++;
+s.rep=Math.min(100,s.rep+Math.max(1,5-j.used));
+s.paid.push(j.i);
+s.job=null;
+tab="stad";
+
+note("Uppdrag klart. Betalt "+money(c.pay));
+render();
+}
+
+function cancelJob(){
+if(!s.job)return;
+if(!confirm("Avbryta uppdraget? Kunden blir missnöjd."))return;
+s.rep=Math.max(0,s.rep-10);
+s.paid.push(s.job.i);
+s.job=null;
+tab="stad";
+note("Uppdrag avbrutet.");
+render();
+}
+
+function nextDay(){
+let cost=350+s.staff*650+s.vans*150;
+s.cash-=cost;
+s.day++;
+s.minutes=0;
+s.paid=[];
+
+note("Ny arbetsdag. Fasta kostnader: "+money(cost));
+
+if(s.staff){
+let income=s.staff*900;
+s.cash+=income;
+note("Montörernas serviceintäkter: "+money(income));
+}
+
+if(Math.random()<0.25){
+const events=[
+["Servicebilen behöver service.",-850],
+["En kund tipsar grannen om företaget.",600],
+["En leverans blev försenad.",-300],
+["Grossisten ger en bonus.",450],
+["Bosse har tappat bort en verktygslåda.",-500]
+];
+
+let e=events[Math.floor(Math.random()*events.length)];
+s.cash+=e[1];
+note(e[0]+" "+money(e[1]));
+}
+
+render();
+}
+
+function upgrade(k,c){
+if(k==="staff"&&(s.staff>=s.vans||level()<3))return;
+if(k==="vans"&&level()<2)return;
+
+if(spend(c)){
+s[k]++;
+note("Företaget växer!");
+}
+render();
+}
+
+function resetGame(){
+if(confirm("Vill du verkligen börja om?")){
+s=fresh();
+tab="stad";
+render();
+}
+}
+
+function house(i){
+let wall=["#ffe08b","#ff9e92","#c7baff"][i%3];
+let roof=["#e74f69","#437cbf","#8c52b8"][i%3];
+
+return `<div class="cityart">
+<svg viewBox="0 0 220 100" preserveAspectRatio="xMidYMid slice">
+<rect width="220" height="100" fill="#8ed9ff"/>
+<path fill="#c5ebff" d="M0 43 40 14 80 43 130 10 180 43 220 20V55H0Z"/>
+<path fill="#76bd62" d="M0 60 100 43 220 65V100H0Z"/>
+<path fill="#b3a5b7" d="M0 100 85 48 109 52 50 100Z"/>
+<path fill="${wall}" d="M83 31 130 19 130 70 83 83Z"/>
+<path fill="#9d756d" d="M130 19 166 38V75L130 70Z"/>
+<path fill="${roof}" d="M72 32 112 4 142 12 175 39 130 30 83 44Z"/>
+<path fill="#773954" d="M112 4 142 12 175 39 130 30Z"/>
+<path fill="#456a9b" d="M91 46 105 42V54L91 58ZM114 40 124 37V49L114 52Z"/>
+<path fill="#69485c" d="M109 56 123 52V72L109 76Z"/>
+<path fill="#357a50" d="M184 62 195 17 207 62Z"/>
+<path fill="#754d45" d="M193 62H198V74H193Z"/>
+</svg>
+</div>`;
+}
+
+/* RÖRLABBET */
+
+const path=[0,1,6,7,12,13,18,19,24];
+const masks=[10,12,3,12,3,12,3,12,3];
+
+const glyph={
+3:"└",
+6:"┌",
+12:"┐",
+9:"┘",
+5:"│",
+10:"─"
+};
+
+function rotate(m){
+return ((m<<1)&15)|(m>>3);
+}
+
+function newPipe(){
+s.pipe=Array(25).fill(0);
+
+path.forEach((p,i)=>{
+let m=masks[i];
+let turns=Math.floor(Math.random()*4);
+while(turns--)m=rotate(m);
+s.pipe[p]=m;
+});
+
+render();
+}
+
+function turn(i){
+if(s.pipe&&s.pipe[i]){
+s.pipe[i]=rotate(s.pipe[i]);
+}
+render();
+}
+
+function flow(){
+if(!s.pipe||!time(15))return render();
+
+let p=0;
+let entry=8;
+let seen=new Set();
+let ok=false;
+
+while(!seen.has(p)){
+seen.add(p);
+
+let m=s.pipe[p];
+if(!(m&entry))break;
+
+let out=m^entry;
+
+if(p===24&&out===2){
+ok=true;
+break;
+}
+
+let d={1:-5,2:1,4:5,8:-1}[out];
+
+if(d===undefined)break;
+if(out===2&&p%5===4)break;
+if(out===8&&p%5===0)break;
+
+p+=d;
+
+if(p<0||p>=25)break;
+
+entry={1:4,2:8,4:1,8:2}[out];
+}
+
+if(ok){
+s.cash+=2200;
+s.xp+=60;
+s.pipe=null;
+note("Rörpusslet godkänt! +2 200 kr");
+}else{
+note("Vattnet når inte utloppet. Kontrollera anslutningarna.");
+}
+
+render();
+}
+
+/* BYGGPLATSEN */
+
+const layers=[
+"Grund",
+"Stomme",
+"Bjälklag",
+"Tak och väderskydd",
+"Installationer",
+"Isolering och invändig beklädnad"
+];
+
+function build(k){
+if(s.build.includes(k))return;
+if(time(20))s.build.push(k);
+render();
+}
+
+function inspectBuild(){
+if(s.build.length!==6)return;
+
+let ok=s.build.every((v,i)=>v===layers[i]);
+
+if(ok){
+s.cash+=3500;
+s.xp+=80;
+s.built++;
+note("Byggprojekt godkänt! +3 500 kr");
+}else{
+s.cash-=400;
+note("Byggordningen blev fel. Omarbete kostar 400 kr. Börja med grund och bärande konstruktion.");
+}
+
+s.build=[];
+render();
+}
+
+/* SPELETS GRÄNSSNITT */
+
+function render(){
+
+save();
+
+let app=document.getElementById("app");
+
+if(!s.name){
+app.innerHTML=`
+<div class="panel">
+${house(0)}
+<h2>Starta ditt eget företag!</h2>
+<p>Du har 5 000 kr, en verktygslåda och en hel stad full av problem.</p>
+<p>Kan du bli stadens bästa VVS-företagare?</p>
+<input id="company" placeholder="Ditt företagsnamn">
+<button class="gold" onclick="startCompany()">STARTA KARRIÄREN</button>
+</div>`;
+return;
+}
+
+let clock=(8+Math.floor(s.minutes/60))+":"+
+String(s.minutes%60).padStart(2,"0");
+
+let h=`
+<h2>${escapeHTML(s.name)} — ${levels[level()-1]}</h2>
+
+<div class="grid stats">
+<div class="stat">FÖRETAGSKASSA<b>${money(s.cash)}</b></div>
+<div class="stat">DAG ${s.day}<b>${clock}</b></div>
+<div class="stat">ERFARENHET<b>${s.xp} XP</b></div>
+<div class="stat">KUNDNÖJDHET<b>${s.rep}%</b></div>
+<div class="stat">KLARA UPPDRAG<b>${s.done}</b></div>
+</div>
+
+<div class="panel">
+<button onclick="go('stad')">STADEN</button>
+<button onclick="go('jobb')">PÅGÅENDE JOBB</button>
+<button onclick="go('butik')">MATERIALLAGER</button>
+<button onclick="go('rör')">RÖRLABBET</button>
+<button onclick="go('bygg')">BYGGPLATSEN</button>
+<button onclick="go('firma')">FÖRETAGET</button>
+<button class="pink" onclick="nextDay()">AVSLUTA DAGEN</button>
+</div>
+`;
+
+if(s.cash<0){
+h+=`<div class="panel bad">
+VARNING! Företaget har ekonomiska problem.
+Försök slutföra lönsamma uppdrag utan nya inköp.
+</div>`;
+}
+
+if(tab==="stad"){
+
+h+=`<h2>Välj nästa kunduppdrag</h2>
+<p>Planera din arbetsdag. Du kan bara arbeta med ett kunduppdrag åt gången.</p>
+<div class="grid">`;
+
+jobs.forEach((c,i)=>{
+let locked=i>=5&&level()<2;
+let disabled=s.job||s.paid.includes(i)||locked;
+
+h+=`<div class="panel">
+${house(i)}
+<small>${c.type.toUpperCase()}</small>
+<h3>${c.title}</h3>
+<p>${c.description}</p>
+<h3 class="good">${money(c.pay)}</h3>
+<button class="gold"
+${disabled?"disabled":""}
+onclick="startJob(${i})">
+${locked?"Låst till montör":s.paid.includes(i)?"Klart idag":"Acceptera uppdrag"}
+</button>
+</div>`;
+});
+
+h+="</div>";
+}
+
+if(tab==="jobb"){
+
+let j=s.job;
+
+if(!j){
+h+=`<div class="panel">
+<h2>Inget pågående uppdrag</h2>
+<button onclick="go('stad')">Åk till staden</button>
+</div>`;
+}else{
+
+let c=jobs[j.i];
+
+h+=`<div class="panel">
+${house(j.i)}
+<h2>${c.title}</h2>
+<p>${c.description}</p>
+<p>Ersättning: <b class="good">${money(c.pay)}</b></p>
+
+<h3>1. Arbetsmiljö</h3>
+
+<button onclick="safety()" ${j.safe?"disabled":""}>
+${j.safe?"Riskbedömning klar":"Riskbedömning · 10 min"}
+</button>
+
+<button onclick="isolate()" ${j.isolated?"disabled":""}>
+${j.isolated?"Installation säkrad":"Säkra installation · 10 min"}
+</button>
+
+<h3>2. Undersök installationen</h3>
+<p>Varje undersökning tar 10 minuter.</p>
+
+${Object.keys(c.tests).map(k=>
+`<button onclick='test(${JSON.stringify(k)})'>${k}</button>`
+).join("")}
+
+<h3>Mätprotokoll</h3>
+
+<div class="log">
+${j.tests.length
+?j.tests.map(k=>`<p><b>${k}:</b> ${c.tests[k]}</p>`).join("")
+:"Inga undersökningar utförda ännu."}
+</div>
+
+<h3>3. Utför arbete</h3>
+<p>Välj åtgärd utifrån dina undersökningar. Felaktiga åtgärder kostar tid och material.</p>
+
+${Object.entries(repairs).map(([k,a])=>
+`<button class="pink" onclick="fix('${k}')">
+${a[0]} · ${a[1]} min
+${a[2]?" · "+a[2]:""}
+</button>`
+).join("")}
+
+<h3>4. Kontrollera och fakturera</h3>
+
+<button class="gold" onclick="verify()">
+Funktionskontroll · 15 min
+</button>
+
+<button onclick="invoice()">
+Fakturera ${money(c.pay)}
+</button>
+
+<button class="pink" onclick="cancelJob()">
+Avbryt uppdrag
+</button>
+
+</div>`;
+}
+}
+
+if(tab==="butik"){
+
+h+=`<h2>Grossisten</h2>
+<p>Köp det material du behöver. Onödiga inköp binder företagets pengar.</p>
+<div class="grid">`;
+
+Object.entries(materials).forEach(([k,v])=>{
+
+h+=`<div class="panel">
+<h3>${k}</h3>
+<p>Pris: ${money(v)}</p>
+<p>I lager: ${s.stock[k]||0} st</p>
+<button onclick='buy(${JSON.stringify(k)})'>Köp material</button>
+</div>`;
+
+});
+
+h+="</div>";
+}
+
+if(tab==="rör"){
+
+h+=`<div class="panel">
+<h2>Rörlabbet</h2>
+<p>Bygg en sammanhängande rörledning. Vattnet kommer in från vänster i översta raden och ska ut åt höger i nedersta raden.</p>
+<p>Vrid rördelarna genom att klicka på dem. Varje flödestest kostar 15 minuter.</p>
+<p>Ersättning: <b class="good">2 200 kr</b></p>`;
+
+if(s.pipe){
+
+h+=`<div class="pipegrid">`;
+
+s.pipe.forEach((m,i)=>{
+h+=`<button class="tile"
+${m?"":"disabled"}
+onclick="turn(${i})">
+${glyph[m]||"·"}
+</button>`;
+});
+
+h+=`</div>
+<button class="gold" onclick="flow()">TESTA FLÖDET</button>`;
+
+}else{
+
+h+=`<button onclick="newPipe()">Starta nytt rörjobb</button>`;
+
+}
+
+h+="</div>";
+}
+
+if(tab==="bygg"){
+
+let choices=[
+"Tak och väderskydd",
+"Installationer",
+"Grund",
+"Isolering och invändig beklädnad",
+"Bjälklag",
+"Stomme"
+];
+
+h+=`<div class="panel">
+<h2>Byggplatsen</h2>
+${house(2)}
+<p>Placera byggmomenten i rätt ordning i den förenklade byggmodellen.</p>
+<p>Varje moment tar 20 minuter. Ett godkänt projekt ger 3 500 kr.</p>
+
+${choices.map(k=>
+`<button ${s.build.includes(k)?"disabled":""}
+onclick='build(${JSON.stringify(k)})'>${k}</button>`
+).join("")}
+
+<h3>Din byggplan</h3>
+<ol>${s.build.map(k=>"<li>"+k+"</li>").join("")}</ol>
+
+<button class="gold"
+${s.build.length!==6?"disabled":""}
+onclick="inspectBuild()">BESIKTIGA BYGGNADEN</button>
+</div>`;
+}
+
+if(tab==="firma"){
+
+h+=`<div class="panel">
+<h2>Utveckla ditt företag</h2>
+
+<p>Servicebilar: ${s.vans}</p>
+<p>Anställda montörer: ${s.staff}</p>
+<p>Slutförda byggprojekt: ${s.built}</p>
+
+<h3>Dagliga kostnader</h3>
+<p>Grundkostnad: 350 kr</p>
+<p>Varje servicebil: 150 kr</p>
+<p>Varje montör: 650 kr</p>
+<p>Varje montör genererar 900 kr i dagliga serviceintäkter.</p>
+
+<button onclick="upgrade('vans',5000)"
+${level()<2?"disabled":""}>
+Köp servicebil · 5 000 kr
+</button>
+
+<button onclick="upgrade('staff',3000)"
+${s.staff>=s.vans||level()<3?"disabled":""}>
+Anställ montör · 3 000 kr
+</button>
+
+<h3>Karriärstegen</h3>
+<p>Lärling: Startnivå</p>
+<p>Montör: 3 kunduppdrag</p>
+<p>Serviceföretag: 7 kunduppdrag</p>
+<p>Entreprenör: 12 kunduppdrag</p>
+<p>Fastighetsproffs: 20 kunduppdrag</p>
+
+<h3>Ditt resultat</h3>
+<p>Företag: ${escapeHTML(s.name)}</p>
+<p>Kassa: ${money(s.cash)}</p>
+<p>Erfarenhet: ${s.xp} XP</p>
+<p>Kundnöjdhet: ${s.rep}%</p>
+<p>Antal arbetsdagar: ${s.day}</p>
+
+<button class="pink" onclick="resetGame()">BÖRJA OM</button>
+</div>`;
+}
+
+h+=`<div class="panel">
+<h3>Händelselogg</h3>
+<div class="log">
+${s.log.map(t=>"<p>"+escapeHTML(t)+"</p>").join("")}
+</div>
+</div>
+
+<small>
+VVS-STADEN 64 — Utbildningssimulator.
+Installationer och byggmoment är förenklade övningsmodeller,
+inte arbetsinstruktioner för verkliga installationer.
+Spelet sparas lokalt om webbläsaren tillåter det.
+</small>`;
+
+app.innerHTML=h;
+
+}
+
+render();
+
+</script>
+</body>
+</html>
